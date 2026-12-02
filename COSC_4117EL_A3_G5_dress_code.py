@@ -299,6 +299,7 @@ def draw_results(frame, torso, probs, passed, model_name, threshold, fps):
 
 
 BUTTON = (10, 10, 250, 50)  # x1, y1, x2, y2 of the on-screen switch-model button
+DISPLAY_WIDTH = 1280        # webcam frames wider than this are scaled down
 
 
 def run_webcam():
@@ -328,8 +329,15 @@ def run_webcam():
             switch_model()
 
     cap = cv2.VideoCapture(0)
-    cv2.namedWindow('Predictions')
+    if not cap.isOpened():
+        # On macOS the first run only triggers the permission prompt and fails.
+        raise SystemExit('Could not open the webcam. Allow camera access for your terminal '
+                         '(macOS: System Settings > Privacy & Security > Camera), then run again.')
+    # A resizable window, sized and placed explicitly once the first frame is
+    # known. (Left to size itself, the window can open as a tiny stub on macOS.)
+    cv2.namedWindow('Predictions', cv2.WINDOW_NORMAL | cv2.WINDOW_KEEPRATIO)
     cv2.setMouseCallback('Predictions', on_mouse)
+    window_sized = False
     fps = 0.0
 
     while True:
@@ -338,6 +346,10 @@ def run_webcam():
         if not ret:
             break
         frame = cv2.flip(frame, 1)  # mirror image, as people expect from a webcam
+        # Full-HD webcams give frames larger than many screens; scale them down.
+        if frame.shape[1] > DISPLAY_WIDTH:
+            scale = DISPLAY_WIDTH / frame.shape[1]
+            frame = cv2.resize(frame, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
 
         # Crop the torso. With nobody in view, the centre of the frame is used
         # and the model is expected to answer 'no_person'.
@@ -370,6 +382,10 @@ def run_webcam():
         fps = 1 / elapsed if fps == 0 else 0.9 * fps + 0.1 / elapsed
         draw_results(frame, torso, probs, passed, model_name, threshold, fps)
         cv2.imshow('Predictions', frame)
+        if not window_sized:
+            cv2.resizeWindow('Predictions', frame.shape[1], frame.shape[0])
+            cv2.moveWindow('Predictions', 60, 60)
+            window_sized = True
 
         # 'm' switches the model, 'q' exits the loop.
         key = cv2.waitKey(1) & 0xFF
