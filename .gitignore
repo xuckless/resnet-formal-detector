@@ -1,0 +1,18 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Data, trained weights and run outputs (large; rebuilt by the scripts in tools/)
+data/
+runs/
+models/
+pretrained/
+logs/
+*.pt
+*.pth
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

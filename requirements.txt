@@ -1,0 +1,13 @@
+ddgs==9.16.1
+imagehash==4.3.2
+matplotlib==3.11.2
+numpy==2.5.5
+open-clip-torch==4.2.2
+opencv-python==5.1.0.95
+pillow==13.0.0
+requests==2.34.2
+scikit-learn==1.9.1
+torch==2.15.0
+torchvision==0.29.2
+tqdm==4.70.1
+ultralytics==8.4.225
