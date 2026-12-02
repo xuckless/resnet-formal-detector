@@ -3,14 +3,17 @@
 __pycache__/
 *.pyc
 
-# Data, trained weights and run outputs (large; rebuilt by the scripts in tools/)
+# Data and run outputs (large; rebuilt by the scripts in tools/)
 data/
 runs/
-models/
 pretrained/
 logs/
+
+# Weights are ignored everywhere except the finished models the app loads
 *.pt
 *.pth
+!models/*.pt
+!models/*.pth
 
 # OS / editor
 .DS_Store
